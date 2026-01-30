@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GadgetZone - Premium Store</title>
+    <style>
+        /* --- CSS STYLES --- */
+        :root {
+            --primary-blue: #2874f0;
+            --bg-grey: #f1f3f6;
+            --text-black: #212121;
+            --green-btn: #388e3c;
+            --orange-btn: #fb641b;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Roboto', sans-serif; }
+        body { background-color: var(--bg-grey); color: var(--text-black); }
+
+        /* NAVBAR */
+        .navbar {
+            background-color: var(--primary-blue);
+            height: 60px;
+            display: flex;
+            align-items: center;
+            padding: 0 10%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            color: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        .logo { font-size: 20px; font-weight: bold; font-style: italic; margin-right: 30px; cursor: pointer; }
+        .logo span { color: #f9e107; }
+        .search-bar { flex-grow: 1; background: white; padding: 8px 15px; border-radius: 2px; }
+        .search-bar input { border: none; outline: none; width: 100%; }
+        .nav-links { display: flex; gap: 25px; margin-left: 30px; font-weight: 500; cursor: pointer; }
+        .hamburger { display: none; font-size: 22px; margin-right: 20px; cursor: pointer; }
+
+        @media(max-width: 768px) {
+            .navbar { padding: 0 15px; }
+            .hamburger { display: block; }
+            .nav-links { display: none; }
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            height: 100%; width: 0; position: fixed; z-index: 2000; top: 0; left: 0;
+            background-color: #fff; overflow-x: hidden; transition: 0.3s;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.3);
+        }
+        .sidebar-header { background: var(--primary-blue); color: white; padding: 20px; display: flex; align-items: center; }
+        .sidebar a { padding: 15px 20px; text-decoration: none; font-size: 16px; color: #333; display: block; border-bottom: 1px solid #eee; }
+        .closebtn { margin-left: auto; font-size: 24px; cursor: pointer; }
+
+        /* MAIN CONTAINER */
+        .container { max-width: 1300px; margin: 10px auto; padding: 10px; min-height: 80vh; }
+
+        /* FILTERS */
+        .brand-filters { display: flex; gap: 15px; overflow-x: auto; padding: 15px; background: white; margin-bottom: 15px; }
+        .filter-btn { padding: 8px 20px; border: 1px solid #ddd; border-radius: 20px; background: white; cursor: pointer; white-space: nowrap; }
+        .filter-btn.active { background: var(--primary-blue); color: white; border-color: var(--primary-blue); }
+
+        /* PRODUCT GRID */
+        .product-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; background: white; padding: 15px; }
+        .card { width: 230px; padding: 15px; text-align: center; cursor: pointer; border: 1px solid transparent; transition: 0.2s; }
+        .card:hover { box-shadow: 0 3px 16px rgba(0,0,0,0.1); transform: translateY(-2px); }
+        .card img { height: 200px; width: 100%; object-fit: contain; margin-bottom: 10px; }
+        .price { font-size: 16px; font-weight: bold; }
+
+        /* DETAIL PAGE */
+        .detail-view { background: white; display: flex; flex-wrap: wrap; padding: 20px; }
+        .img-container { flex: 1; text-align: center; min-width: 300px; }
+        .img-container img { max-width: 100%; max-height: 450px; object-fit: contain; }
+        .info-container { flex: 1.5; padding-left: 40px; min-width: 300px; }
+        
+        .specs-list { margin-top: 15px; }
+        .specs-list li { 
+            list-style: none; 
+            font-size: 14px; 
+            padding: 5px 0; 
+            border-bottom: 1px solid #f0f0f0; 
+            display: flex; 
+        }
+        .specs-list li strong { width: 130px; color: #878787; }
+
+        .btn-main { flex: 1; padding: 16px; color: white; border: none; cursor: pointer; font-weight: bold; margin-top: 10px; }
+        .btn-cart { background: var(--orange-btn); }
+        .btn-buy { background: var(--green-btn); }
+        .action-buttons { display: flex; gap: 10px; margin-top: 20px; }
+
+        /* FORMS & LISTS */
+        .form-box { background: white; max-width: 500px; margin: 20px auto; padding: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .form-box input, .form-box textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; }
+        .hidden { display: none !important; }
+
+        /* LIST ITEM STYLE */
+        .list-item { display: flex; border: 1px solid #eee; background: white; margin-bottom: 10px; padding: 15px; align-items: center; }
+        .list-item img { height: 80px; width: 80px; object-fit: contain; margin-right: 20px; }
+        
+        /* FOOTER */
+        .site-footer { background-color: #1a1a2e; color: white; text-align: center; padding: 20px; margin-top: 40px; border-top: 4px solid var(--primary-blue); }
+    </style>
+</head>
+<body>
+
+    <div id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+            <span>Menu</span>
+            <span class="closebtn" onclick="toggleSidebar()">×</span>
+        </div>
+        <a href="#" onclick="showSection('my-orders-view')">📦 My Orders</a>
+        <a href="#" onclick="showSection('wishlist-view')">❤️ My Wishlist</a>
+        <a href="#" onclick="goHome()">🏠 Home</a>
+    </div>
+
+    <nav class="navbar">
+        <div class="hamburger" onclick="toggleSidebar()">☰</div>
+        <div class="logo" onclick="goHome()">Gadget<span>Zone</span></div>
+        <div class="search-bar"><input type="text" placeholder="Search products..."></div>
+        <div class="nav-links">
+            <div onclick="goHome()">Home</div>
+            <div onclick="showSection('wishlist-view')">Wishlist</div>
+            <div onclick="showSection('my-orders-view')">Orders</div>
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <div id="product-list-view">
+            <div class="brand-filters">
+                <button class="filter-btn active" onclick="filterProducts('all', this)">All</button>
+                <button class="filter-btn" onclick="filterProducts('apple', this)">Apple</button>
+                <button class="filter-btn" onclick="filterProducts('poco', this)">Poco</button>
+                <button class="filter-btn" onclick="filterProducts('oppo', this)">Oppo</button>
+                <button class="filter-btn" onclick="filterProducts('realme', this)">Realme</button>
+                <button class="filter-btn" onclick="filterProducts('oneplus', this)">OnePlus</button>
+            </div>
+            
+            <div id="home-banner" style="text-align: center; margin-bottom: 20px;">
+                <img src="https://rukminim1.flixcart.com/fk-p-flap/1600/270/image/b8e07ff39439d998.jpg?q=20" style="width: 100%; border-radius: 5px;" alt="Banner">
+            </div>
+
+            <div class="product-grid" id="grid-container"></div>
+            
+            <footer class="site-footer">
+                <p>&copy; This website is made by Rohit Giri who is the 3rd year btech student</p>
+            </footer>
+        </div>
+
+        <div id="detail-view" class="detail-view hidden">
+            <button onclick="goHome()" style="margin-bottom:10px; cursor:pointer;">&larr; Back</button>
+            <div style="width:100%; display:flex; flex-wrap:wrap;">
+                <div class="img-container"><img id="detail-img" src=""></div>
+                <div class="info-container">
+                    <h1 id="detail-name" style="font-size:24px;"></h1>
+                    <p id="detail-price" style="font-size:28px; font-weight:bold; margin:10px 0; color:#212121;"></p>
+                    
+                    <h3>Specifications</h3>
+                    <ul id="detail-features" class="specs-list">
+                        </ul>
+
+                    <div class="action-buttons">
+                        <button class="btn-main btn-cart" onclick="addToWishlist()">ADD TO WISHLIST</button>
+                        <button class="btn-main btn-buy" onclick="buyNow()">BUY NOW</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="checkout-view" class="hidden">
+            <div class="form-box">
+                <h2>Checkout</h2>
+                <p style="margin:10px 0;">Item: <b id="checkout-item-name"></b></p>
+                <p>Total: <b id="checkout-item-price" style="color:green;"></b></p>
+                <input type="text" id="cust-name" placeholder="Name">
+                <input type="text" id="cust-phone" placeholder="Phone">
+                <textarea id="cust-addr" placeholder="Address"></textarea>
+                <button class="btn-main btn-buy" onclick="confirmOrder()" style="width:100%;">CONFIRM ORDER</button>
+            </div>
+        </div>
+
+        <div id="my-orders-view" class="hidden">
+            <h2 style="padding:20px;">My Orders History</h2>
+            <div id="orders-list-container" style="padding:0 20px;">
+                <p>No orders yet.</p>
+            </div>
+        </div>
+
+        <div id="wishlist-view" class="hidden">
+            <h2 style="padding:20px;">My Wishlist</h2>
+            <div id="wishlist-list-container" style="padding:0 20px;">
+                <p>Your wishlist is empty.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DATA (10 FEATURES PER PHONE) ---
+        const products = [
+            // APPLE
+            { 
+                id: 'iph17', 
+                brand: 'apple', 
+                name: 'iPhone 17 (Mist Blue, 256GB)', 
+                price: '₹82,000', 
+                img: 'https://rukminim2.flixcart.com/image/300/300/xif0q/mobile/s/t/g/-original-imahft5gqkxzyeqa.jpeg', 
+                features: [
+                    'Display: 6.3-inch Super Retina XDR OLED',
+                    'Processor: A19 Chip (3nm process)',
+                    'Refresh Rate: 120Hz ProMotion & Always-On',
+                    'Rear Camera: 48MP Dual Fusion System',
+                    'Front Camera: 18MP Center Stage',
+                    'Build: Ceramic Shield 2 & Aluminium Frame',
+                    'Brightness: 3000 nits Peak Outdoor',
+                    'Battery: ~30 hours video playback',
+                    'Charging: 25W MagSafe / USB-C',
+                    'OS: iOS 20 (Latest AI Features)'
+                ] 
+            },
+            { 
+                id: 'iph15', 
+                brand: 'apple', 
+                name: 'iPhone 15 Pro (Titanium)', 
+                price: '₹1,34,900', 
+                img: 'https://img-prd-pim.poorvika.com/product/Apple-iphone-15-pro-white-titanium-256gb-Back-Front-View.png', 
+                features: [
+                    'Display: 6.1-inch Super Retina XDR',
+                    'Processor: A17 Pro Chip (Industry 1st 3nm)',
+                    'Build: Aerospace-grade Titanium Design',
+                    'Camera: 48MP Main + 12MP Telephoto (3x Zoom)',
+                    'Button: Customizable Action Button',
+                    'Connectivity: USB-C (USB 3 Speeds)',
+                    'Gaming: Hardware Ray Tracing Support',
+                    'Battery: Up to 23 hours video playback',
+                    'Protection: Ceramic Shield Front',
+                    'OS: iOS 17 (Upgradeable)'
+                ] 
+            },
+            { 
+                id: 'iph14', 
+                brand: 'apple', 
+                name: 'iPhone 14 (Blue)', 
+                price: '₹56,999', 
+                img: 'https://www.apple.com/newsroom/images/product/iphone/standard/Apple-iPhone-14-iPhone-14-Plus-hero-220907_Full-Bleed-Image.jpg.large.jpg', 
+                features: [
+                    'Display: 6.1-inch OLED Super Retina XDR',
+                    'Processor: A15 Bionic (5-core GPU)',
+                    'Camera: 12MP Dual Camera System',
+                    'Video: Cinematic Mode in 4K Dolby Vision',
+                    'Stabilization: Action Mode for smooth videos',
+                    'Safety: Crash Detection feature',
+                    'Battery: Up to 20 hours video playback',
+                    'Build: Ceramic Shield & Aerospace Aluminium',
+                    'Water Resistance: IP68 (6m depth)',
+                    'Charging: MagSafe & Lightning'
+                ] 
+            },
+            { 
+                id: 'iph13mini', 
+                brand: 'apple', 
+                name: 'iPhone 13 Mini (Pink)', 
+                price: '₹49,999', 
+                img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTqWYkKun021svqZnvcvRcuSlPprjlQGGR5_Q&s', 
+                features: [
+                    'Display: 5.4-inch Super Retina XDR (Compact)',
+                    'Processor: A15 Bionic Chip',
+                    'Camera: 12MP Wide & Ultra Wide',
+                    'Mode: Photographic Styles & Cinematic Mode',
+                    'Storage: Starts from 128GB',
+                    'Battery: Up to 17 hours video playback',
+                    'Build: Ceramic Shield front',
+                    'Design: Durable Flat-edge design',
+                    'Network: 5G Capable',
+                    'Weight: Ultra lightweight (140g)'
+                ] 
+            },
+            
+            // ONEPLUS
+            { 
+                id: 'oneplus1', 
+                brand: 'oneplus', 
+                name: 'OnePlus 12R (Cool Blue)', 
+                price: '₹39,999', 
+                img: 'https://i.ytimg.com/vi/LJ55xQV0eds/maxresdefault.jpg', 
+                features: [
+                    'Processor: Snapdragon 8 Gen 2 Mobile Platform',
+                    'Display: 6.78-inch AMOLED ProXDR 120Hz',
+                    'Battery: 5500 mAh massive battery',
+                    'Charging: 100W SUPERVOOC (1-100% in 26 mins)',
+                    'Cooling: Dual Cryo-velocity VC Cooling System',
+                    'Main Camera: 50MP Sony IMX890',
+                    'RAM: Up to 16GB LPDDR5X',
+                    'Protection: Gorilla Glass Victus 2',
+                    'OS: OxygenOS 14 based on Android 14',
+                    'Touch: Aqua Touch (Works with wet hands)'
+                ] 
+            },
+
+            // REALME
+            { 
+                id: 'realme1', 
+                brand: 'realme', 
+                name: 'Realme 12 Pro+ 5G', 
+                price: '₹29,999', 
+                img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRbJY3hvTdIw5J-ejPYMpX95LGz0W2zsyPU0g&s', 
+                features: [
+                    'Camera: 64MP Periscope Portrait Camera (3x Zoom)',
+                    'Sensor: Sony IMX890 OIS Camera',
+                    'Design: Premium Vegan Leather Finish',
+                    'Processor: Snapdragon 7s Gen 2 5G Chipset',
+                    'Display: 120Hz Curved Vision AMOLED',
+                    'Battery: 5000mAh',
+                    'Charging: 67W SUPERVOOC Charge',
+                    'Zoom: 120X SuperZoom',
+                    'OS: Realme UI 5.0 (Android 14)',
+                    'Look: Luxury Watch Design by Ollivier Savéo'
+                ] 
+            },
+
+            // POCO
+            { 
+                id: 'poco1', 
+                brand: 'poco', 
+                name: 'POCO X6 Pro 5G', 
+                price: '₹26,999', 
+                img: 'https://www.movilzona.es/app/uploads-movilzona.es/2024/01/POCO-X6-Pro-8.jpg', 
+                features: [
+                    'Processor: MediaTek Dimensity 8300 Ultra (4nm)',
+                    'Score: AnTuTu Score 1.4 Million+',
+                    'Display: 1.5K AMOLED 120Hz Display',
+                    'Bezels: Ultra-thin bezels (1.3mm)',
+                    'OS: Xiaomi HyperOS out of the box',
+                    'Storage: UFS 4.0 & LPDDR5X RAM',
+                    'Charging: 67W Turbo Charge (5000mAh)',
+                    'Camera: 64MP OIS Triple Camera',
+                    'Cooling: 5000mm² Vapor Chamber',
+                    'Fingerprint: In-Display Sensor'
+                ] 
+            },
+
+            // OPPO
+            { 
+                id: 'oppo1', 
+                brand: 'oppo', 
+                name: 'OPPO Reno 11 Pro 5G', 
+                price: '₹39,999', 
+                img: 'https://tse2.mm.bing.net/th/id/OIP.cD9I5fkd-dSj05VChaQ0-AAAAA?rs=1&pid=ImgDetMain&o=7&rm=3', 
+                features: [
+                    'Camera: 50MP Sony IMX890 Main Camera',
+                    'Portrait: 32MP Telephoto Portrait Camera (2x)',
+                    'Selfie: 32MP Ultra-Clear Selfie Camera',
+                    'Charging: 80W SUPERVOOC Flash Charge',
+                    'Design: Natural Aesthetic Design (3D Curved)',
+                    'Processor: MediaTek Dimensity 8200',
+                    'Display: 120Hz 3D Curved AMOLED',
+                    'OS: ColorOS 14 (Android 14)',
+                    'Thickness: Ultra Slim Body (7.59mm)',
+                    'Connectivity: LinkBoost for stable signal'
+                ] 
+            }
+        ];
+
+        let myOrders = [];
+        let myWishlist = [];
+        let currentProduct = null;
+
+        window.onload = () => renderGrid('all');
+
+        function renderGrid(brand, btn) {
+            if(btn) { document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+            const grid = document.getElementById('grid-container');
+            grid.innerHTML = '';
+            const data = brand === 'all' ? products : products.filter(p => p.brand === brand);
+            data.forEach(p => {
+                grid.innerHTML += `
+                    <div class="card" onclick="openProduct('${p.id}')">
+                        <img src="${p.img}">
+                        <h3>${p.name}</h3>
+                        <div class="price">${p.price}</div>
+                    </div>`;
+            });
+            showSection('product-list-view');
+        }
+
+        function openProduct(id) {
+            currentProduct = products.find(p => p.id === id);
+            document.getElementById('detail-img').src = currentProduct.img;
+            document.getElementById('detail-name').innerText = currentProduct.name;
+            document.getElementById('detail-price').innerText = currentProduct.price;
+            
+            // Rendering 10 Features cleanly
+            const featuresList = document.getElementById('detail-features');
+            featuresList.innerHTML = '';
+            currentProduct.features.forEach(f => {
+                // Splitting feature name and value if possible for better formatting
+                const parts = f.split(':');
+                if(parts.length > 1) {
+                    featuresList.innerHTML += `<li><strong>${parts[0]}:</strong> ${parts[1]}</li>`;
+                } else {
+                    featuresList.innerHTML += `<li>${f}</li>`;
+                }
+            });
+
+            showSection('detail-view');
+        }
+
+        // --- WISHLIST LOGIC ---
+        function addToWishlist() {
+            if(!myWishlist.find(p => p.id === currentProduct.id)) {
+                myWishlist.push(currentProduct);
+                alert("Added to Wishlist! ❤️");
+                renderList('wishlist');
+            } else {
+                alert("Already in Wishlist!");
+            }
+        }
+
+        // --- ORDER LOGIC ---
+        function buyNow() {
+            document.getElementById('checkout-item-name').innerText = currentProduct.name;
+            document.getElementById('checkout-item-price').innerText = currentProduct.price;
+            showSection('checkout-view');
+        }
+
+        function confirmOrder() {
+            const name = document.getElementById('cust-name').value;
+            if(!name) return alert("Please enter Name");
+            
+            const order = { ...currentProduct, date: new Date().toLocaleDateString(), orderId: Math.floor(Math.random()*10000) };
+            myOrders.push(order);
+            
+            alert(`Order Confirmed! ID: ${order.orderId}`);
+            renderList('orders');
+            showSection('my-orders-view');
+        }
+
+        // --- RENDER LISTS ---
+        function renderList(type) {
+            const container = document.getElementById(type === 'orders' ? 'orders-list-container' : 'wishlist-list-container');
+            const data = type === 'orders' ? myOrders : myWishlist;
+            
+            if(data.length === 0) {
+                container.innerHTML = `<p>${type === 'orders' ? 'No orders yet.' : 'Wishlist is empty.'}</p>`;
+                return;
+            }
+
+            container.innerHTML = data.map(item => `
+                <div class="list-item">
+                    <img src="${item.img}">
+                    <div>
+                        <h3>${item.name}</h3>
+                        <p>${item.price}</p>
+                        ${type === 'orders' ? `<small style="color:green">Confirmed on ${item.date}</small>` : `<button onclick="buyFromWishlist('${item.id}')" style="padding:5px 10px; background:#fb641b; border:none; color:white; cursor:pointer; margin-top:5px;">Buy Now</button>`}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function buyFromWishlist(id) {
+            openProduct(id);
+            buyNow();
+        }
+
+        // --- NAVIGATION ---
+        function showSection(id) {
+            document.querySelectorAll('.container > div').forEach(div => div.classList.add('hidden'));
+            document.getElementById(id).classList.remove('hidden');
+            document.getElementById('sidebar').style.width = '0';
+            window.scrollTo(0,0);
+        }
+        function goHome() { showSection('product-list-view'); }
+        function toggleSidebar() { 
+            const sb = document.getElementById('sidebar');
+            sb.style.width = sb.style.width === '250px' ? '0' : '250px';
+        }
+    </script>
+</body>
+</html>
